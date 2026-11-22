@@ -66,6 +66,10 @@ export default async function MetricsPage({ searchParams }: PageProps<'/metrics'
           <Kpi label="WhatsApp taps" value={num(s.whatsappTaps)} />
           <Kpi label="Conversion" value={`${conversion}%`} hint="enquiries + taps ÷ visitors" />
         </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+          <Kpi label="Won jobs" value={num(s.leads.won)} hint="enquiries marked won" />
+          <Kpi label="Won value" value={`£${num(Math.round(s.leads.wonValuePence / 100))}`} hint="as entered on each job" />
+        </div>
 
 
         {who ? (

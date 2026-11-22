@@ -85,6 +85,10 @@ model Enquiry {
   visitId       String?        @map("visit_id")
   status        String         @default("new") // new | contacted | quoted | won | lost
   notes         String?
+  /// What the job was worth, in pence, entered by the owner. Only counted while status is won.
+  wonValuePence Int?           @map("won_value_pence")
+  /// When the status first became won.
+  wonAt         DateTime?      @map("won_at")
   receivedAt    DateTime       @default(now()) @map("received_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
   photos        EnquiryPhoto[]

@@ -131,6 +131,14 @@ export async function statsPayload(hours: number) {
     q(`SELECT job_type, coalesce(region, 'Not located') AS region, COUNT(*)::bigint AS count FROM enquiries WHERE received_at >= $1 GROUP BY 1, 2 ORDER BY count DESC`, since),
   ]);
 
+  // Won jobs and their value, for enquiries received in the period. Tolerates a database that has not had the new columns yet.
+  const wonRows = await q(
+    `SELECT COUNT(*) FILTER (WHERE status = 'won')::bigint AS won,
+            coalesce(SUM(won_value_pence) FILTER (WHERE status = 'won'), 0)::bigint AS value_pence
+     FROM enquiries WHERE received_at >= $1`, since).catch(() => []);
+  const won = Number(wonRows[0]?.won ?? 0);
+  const wonValuePence = Number(wonRows[0]?.value_pence ?? 0);
+
   const whatsapp = tapActions.find((r) => r.action === 'whatsapp_click');
 
   return {
@@ -150,6 +158,8 @@ export async function statsPayload(hours: number) {
     },
     leads: {
       total: leadTotal,
+      won,
+      wonValuePence,
       byStatus,
       byService,
       byLocation,

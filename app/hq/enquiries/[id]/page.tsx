@@ -80,6 +80,8 @@ export default async function EnquiryPage({ params }: PageProps<'/hq/enquiries/[
                 <option key={s}>{s}</option>
               ))}
             </select>
+            <label className="label" htmlFor="valueGbp">Job value, £ (counted once the status is won)</label>
+            <input id="valueGbp" name="valueGbp" inputMode="decimal" placeholder="e.g. 2400" defaultValue={e.wonValuePence != null ? String(e.wonValuePence / 100) : ''} className="field" />
             <label className="label" htmlFor="notes">Notes</label>
             <textarea id="notes" name="notes" rows={3} defaultValue={e.notes ?? ''} className="field" />
             <button className="btn btn-plain">Save</button>
