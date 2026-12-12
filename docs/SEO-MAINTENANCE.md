@@ -10,7 +10,7 @@ Written 15 Nov 2026 after a live audit of every sitemap page.
 ## Next work for this site
 
 - New guides: publish at most two per week.
-- Never add service x city matrix pages. Sigma was delisted on 21 Aug 2026 for an 84% duplicate matrix.
+- Never add service x city matrix pages. Another site in the portfolio was delisted on 21 Aug 2026 for an 84% duplicate matrix.
 - Read the shopfront portfolio handoff before any change. Each shopfront brand keeps its own wording; never copy passages between the five sites.
 - Deploys need the Vercel CLI (Team-Rockstar account).
 

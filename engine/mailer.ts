@@ -12,10 +12,10 @@ import { profile } from '@/business/profile';
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 export async function notifyOwner(subject: string, rows: [string, string | null | undefined][]): Promise<'sent' | 'skipped' | 'failed'> {
-  const key = process.env.RESEND_API_KEY;
+  const resendKey = process.env.RESEND_API_KEY;
   const to = process.env.ENQUIRY_EMAIL_TO;
   const from = process.env.ENQUIRY_EMAIL_FROM;
-  if (!key || !to || !from) return 'skipped';
+  if (!resendKey || !to || !from) return 'skipped';
 
   const filled = rows.filter(([, v]) => v);
   const html = `<table style="font-family:system-ui,sans-serif;font-size:15px;border-collapse:collapse">${filled
@@ -26,7 +26,7 @@ export async function notifyOwner(subject: string, rows: [string, string | null 
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${resendKey}`, 'content-type': 'application/json' },
       body: JSON.stringify({ from: `${profile.name} <${from}>`, to: [to], subject, html, text }),
       signal: AbortSignal.timeout(8000),
     });

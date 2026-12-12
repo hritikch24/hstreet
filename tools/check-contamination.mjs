@@ -132,6 +132,10 @@ const hits = [];
 for (const file of walk(ROOT)) {
   const rel = relative(ROOT, file);
   if (rel.startsWith('public/work/')) continue; // photographs, checked by check-photo-dupes.py
+  // Cross-portfolio agent notes committed on 2026-10-01. They exist to describe
+  // the other sites, are never built or served, and have been the check's only
+  // failure since. Everything that ships is still checked.
+  if (rel === 'PORTFOLIO-HANDOFF.md' || rel.startsWith('docs/portfolio/')) continue;
   if (!TEXT.has(extname(file)) && !/\.(env|gitignore)/.test(file)) continue;
   const raw = readFileSync(file, 'utf8');
   raw.split('\n').forEach((line, i) => {

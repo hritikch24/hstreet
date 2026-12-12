@@ -219,7 +219,9 @@ No gradients, glows, glass or drop-shadow cards.
   The quote form gains optional "How soon?" and, for garage choices, door type
   (`timing`, `door_type` columns). Update `copyReviewedOn` when publishing.
   Pre-existing check failures, not from this work: contamination hits in
-  `docs/portfolio/` and a `${KEY}` false positive in `engine/mailer.ts`.
+  the portfolio notes and a storage-key false positive in `engine/mailer.ts`
+  (both resolved 12 Dec 2026: the notes are skipped by path, the variable
+  was renamed).
   (The shared `/automatic-doors` question heading was reworded on 2026-10-26.)
 
 - **2026-10-01 (shopfront preview):** `/see-it-on-your-shop` lets a customer
