@@ -8,6 +8,7 @@ import { JsonLd, PhotoGrid, Questions } from '@/ui/blocks';
 import { CallbackBox } from '@/ui/CallbackBox';
 import { InstallCards, RepairList } from '@/ui/InstallCards';
 import { PhotoForQuote } from '@/ui/reach';
+import { WinterCheck } from '@/ui/WinterCheck';
 
 export const metadata = pageMeta({ path: '/', title: home().title, description: home().description });
 
@@ -85,6 +86,9 @@ export default function HomePage() {
           ))}
         </dl>
       </section>
+
+      {/* Christmas and New Year, until 5 Jan 2027. */}
+      <WinterCheck miles={radius()} />
 
       {/* Installs, shown with a real job photo each. */}
       <section className="shell pt-24 pb-6">
