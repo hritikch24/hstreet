@@ -2,6 +2,13 @@
  * The rules for a valid enquiry, shared by the form (for instant feedback)
  * and the API (which is the authority). No server-only imports here.
  */
+/**
+ * The reference the API returns when the hidden honeypot field is filled in.
+ * Nothing is stored or sent, so the forms must not count it as a lead (Ads
+ * conversion or otherwise).
+ */
+export const BOT_REF = 'HS-000000-OK';
+
 export const JOB_TYPES = ['install', 'repair'] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 

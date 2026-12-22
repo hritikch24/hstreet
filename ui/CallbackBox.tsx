@@ -6,6 +6,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { conversion } from '@/ui/Beacon';
+import { BOT_REF } from '@/engine/enquiry-shape';
 
 interface Props {
   job: 'install' | 'repair';
@@ -50,9 +51,9 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
     setState('sending');
     try {
       const res = await fetch('/api/enquiries', { method: 'POST', body: data });
-      const body = (await res.json()) as { ok: boolean; problems?: Record<string, string>; message?: string };
+      const body = (await res.json()) as { ok: boolean; ref?: string; problems?: Record<string, string>; message?: string };
       if (body.ok) {
-        conversion('enquiry');
+        if (body.ref !== BOT_REF) conversion('enquiry');
         setState('done');
         return;
       }
@@ -85,7 +86,7 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
     <form ref={formRef} onSubmit={submit} className={box}>
       <p className={`font-bold ${ink ? 'text-stone' : 'text-ink'}`}>{heading}</p>
       <p className={`mt-0.5 text-[0.95rem] ${ink ? 'text-stone/85' : 'text-slate'}`}>
-        Leave your number and we’ll ring you, usually the same working day.
+        Leave your number and we’ll ring you back.
       </p>
       <div className="mt-3 grid gap-3">
         {[

@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { conversion } from '@/ui/Beacon';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
+  BOT_REF,
   checkEnquiry,
   DOOR_KINDS,
   isGarageService,
@@ -191,7 +192,8 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
       const res = await fetch('/api/enquiries', { method: 'POST', body: data });
       const body = (await res.json()) as { ok: boolean; ref?: string; problems?: Problems; outside?: boolean; message?: string; miles?: number };
       if (body.ok) {
-        conversion('enquiry');
+        // A honeypot hit comes back as ok but is not a lead, so it is not counted as one.
+        if (body.ref !== BOT_REF) conversion('enquiry');
         try {
           sessionStorage.removeItem(PREVIEW_KEY);
         } catch {

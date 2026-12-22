@@ -1,6 +1,6 @@
 import { profile, radius } from '@/business/profile';
 import { reachOf } from '@/engine/coverage';
-import { checkEnquiry, doorLabel, MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTO_TYPES, serviceLabel, timingLabel } from '@/engine/enquiry-shape';
+import { BOT_REF, checkEnquiry, doorLabel, MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTO_TYPES, serviceLabel, timingLabel } from '@/engine/enquiry-shape';
 import { notifyOwner } from '@/engine/mailer';
 import { store } from '@/engine/store';
 import { sourceOf } from '@/engine/visit-source';
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   }
 
   // Bots fill in the hidden field; people never see it.
-  if (String(form.get('shop_website') ?? '').trim()) return Response.json({ ok: true, ref: 'HS-000000-OK' });
+  if (String(form.get('shop_website') ?? '').trim()) return Response.json({ ok: true, ref: BOT_REF });
 
   const raw = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === 'string'));
   const checked = checkEnquiry(raw);

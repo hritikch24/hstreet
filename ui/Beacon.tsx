@@ -61,14 +61,33 @@ function send(url: string, body: object) {
   );
 }
 
+const CAMPAIGN_KEY = 'hss.campaign';
+
+/**
+ * UTM tags and the Google Ads click id. A paid click lands on one page and the
+ * visitor then browses, so the tags seen in this tab are kept and sent with
+ * every later page view and tap. Without that, a call tap on the second page
+ * would carry no source at all.
+ */
 function campaign() {
   const q = new URLSearchParams(location.search);
-  return {
+  const fresh = {
     utmSource: q.get('utm_source'),
     utmMedium: q.get('utm_medium'),
     utmCampaign: q.get('utm_campaign'),
     gclid: q.get('gclid'),
   };
+  try {
+    if (Object.values(fresh).some(Boolean)) {
+      sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+    const saved = sessionStorage.getItem(CAMPAIGN_KEY);
+    if (saved) return { ...fresh, ...(JSON.parse(saved) as Partial<typeof fresh>) };
+  } catch {
+    // Storage blocked or unreadable: fall back to what the URL says.
+  }
+  return fresh;
 }
 
 /**
