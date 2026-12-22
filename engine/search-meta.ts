@@ -148,6 +148,18 @@ export function firmNode(): Node {
     telephone: phone?.e164,
     priceRange: known(profile.prices) ? priceSpan() : undefined,
     email: known(profile.email),
+    // Phone and WhatsApp are the same number.
+    contactPoint:
+      phone || known(profile.email)
+        ? drop({
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            telephone: phone?.e164,
+            email: known(profile.email),
+            areaServed: 'GB',
+            availableLanguage: known(profile.languages),
+          })
+        : undefined,
     // A service-area business publishes the city only: no street, postcode or geo point.
     address: address
       ? drop({
