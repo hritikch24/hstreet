@@ -172,6 +172,21 @@ No gradients, glows, glass or drop-shadow cards.
 
 ## Decision log
 
+- **2026-12-22 (SEO, GEO and Ads readiness):** Live audit of all 51 sitemap pages
+  (`docs/seo-geo-audit-2026-12-22.md`). Removed reply and arrival times nobody
+  confirmed ("usually within a couple of working days", "same working day",
+  "before closing time"); the profile promises none and the marketing registry
+  forbids response-time claims. llms.txt now states the legal entity, one phone
+  and WhatsApp number, service-area status and the radius limit; the business
+  JSON-LD has a `ContactPoint`; robots.txt names four more assistant agents.
+  `copy/related.ts` adds at most three related-guide or nearby-area links per page
+  (nine guides, nine repair pages and the UK-wide page had only a hub link). Ads:
+  honeypot hits no longer fire the enquiry conversion, UTM and gclid are kept for
+  the tab, paid taps are attributed. Google Ads IDs are still empty and must stay
+  empty until the owner picks a consent approach (the privacy notice promises to
+  ask before any advertising cookie). Plan: `docs/ADS-SEARCH-PLAN-22dec.md`.
+  `copyReviewedOn` is 2026-12-22.
+
 - **2026-10-26 (redesign and wider services):** Whole-site visual redesign to
   the editorial direction above (tokens renamed: navy→ink, cream→stone,
   signal→accent, plate→paper/panel; `Fascia`→`SiteHeader`,

@@ -5,7 +5,7 @@ Written 15 Nov 2026 after a live audit of every sitemap page.
 
 ## Where the site stands
 
-51 pages, clean on every 15 Nov check.
+51 pages, clean on every 15 Nov check and again on the 22 Dec live audit (`docs/seo-geo-audit-2026-12-22.md`). The 22 Dec release changed about 30 pages by wording and links only; see that file for what to revert first if rankings move.
 
 ## Next work for this site
 
