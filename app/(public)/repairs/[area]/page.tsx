@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { priceRange, profile } from '@/business/profile';
+import { nearbyAreas } from '@/copy/related';
 import { repairAreas } from '@/copy/repair-areas';
 import { repairServices } from '@/copy/services';
 import { faqNode, graph, pageMeta, pageNode, trailNode } from '@/engine/search-meta';
@@ -83,6 +84,16 @@ export default async function RepairAreaPage({ params }: PageProps<'/repairs/[ar
         <p className="mt-5 max-w-[68ch]">
           Need something new rather than a repair? New shopfronts, shutters and doors are{' '}
           <Link href="/nationwide">fitted anywhere in the UK</Link>, {a.name} included.
+        </p>
+        <p className="mt-3 max-w-[68ch]">
+          Nearby:{' '}
+          {nearbyAreas(a.slug).map((n, i) => (
+            <span key={n.slug}>
+              {i > 0 && ' and '}
+              <Link href={`/repairs/${n.slug}`}>repairs in {n.name}</Link>
+            </span>
+          ))}
+          .
         </p>
         <div className="mt-6">
           <Reviewed />

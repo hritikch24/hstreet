@@ -253,6 +253,25 @@ export function Section({
   );
 }
 
+/** A short list of guides a reader of this page would want next. Renders nothing when there are none. */
+export function RelatedGuides({ guides }: { guides: { href: string; label: string }[] }) {
+  if (guides.length === 0) return null;
+  return (
+    <nav aria-label="Related guides" className="rounded-[2px] bg-stone-deep p-4">
+      <span className="kicker block text-accent">{guides.length > 1 ? 'Related guides' : 'Related guide'}</span>
+      <ul className="mt-1 grid gap-1">
+        {guides.map((g) => (
+          <li key={g.href}>
+            <Link href={g.href} className="more text-[1.1rem]">
+              {g.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** A side-by-side comparison, with its question as the heading. */
 export function CompareTable({ table }: { table: Compare }) {
   return (

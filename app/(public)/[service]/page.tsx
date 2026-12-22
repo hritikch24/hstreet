@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { radius } from '@/business/profile';
 import { photoByName, photosFor } from '@/copy/job-photos';
+import { guidesFor } from '@/copy/related';
 import { servicePages as services } from '@/copy/services';
 import { faqNode, graph, pageMeta, pageNode, serviceNode, trailNode } from '@/engine/search-meta';
 import {
@@ -10,6 +11,7 @@ import {
   Opening,
   PhotoGrid,
   Questions,
+  RelatedGuides,
   RepairReach,
   Reviewed,
   UkWide,
@@ -101,6 +103,7 @@ export default async function ServicePage({ params }: PageProps<'/[service]'>) {
               </Link>
             </p>
           )}
+          <RelatedGuides guides={guidesFor(s.path, s.guide?.href)} />
           <div className="max-w-md lg:hidden">
             <CallbackBox job={s.kind} service={s.quoteService} />
           </div>

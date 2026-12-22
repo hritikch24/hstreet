@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { priceBasis, priceRange, profile, type PriceKey } from '@/business/profile';
 import { pricesPage } from '@/copy/pages';
+import { guidesFor } from '@/copy/related';
 import { graph, pageMeta, pageNode, trailNode } from '@/engine/search-meta';
-import { JsonLd, Opening, Reviewed, Section } from '@/ui/blocks';
+import { JsonLd, Opening, RelatedGuides, Reviewed, Section } from '@/ui/blocks';
 import { PhotoForQuote } from '@/ui/reach';
 
 const c = pricesPage();
@@ -102,7 +103,8 @@ export default function PricesPage() {
         <div className="mt-8 max-w-2xl">
           <PhotoForQuote />
         </div>
-        <div className="mt-6">
+        <div className="mt-6 grid max-w-2xl gap-6">
+          <RelatedGuides guides={guidesFor('/prices')} />
           <Reviewed />
         </div>
       </Section>

@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { nationwide } from '@/copy/pages';
 import { installCityBySlug } from '@/copy/install-cities';
+import { guidesFor } from '@/copy/related';
 import { faqNode, firmNode, graph, pageMeta, pageNode, trailNode } from '@/engine/search-meta';
 import { publishedCitySlugs } from '@/engine/route-plan';
-import { JsonLd, Opening, Questions, Reviewed, Section } from '@/ui/blocks';
+import { JsonLd, Opening, Questions, RelatedGuides, Reviewed, Section } from '@/ui/blocks';
 import { InstallCards } from '@/ui/InstallCards';
 import { PhotoForQuote } from '@/ui/reach';
 
@@ -50,7 +51,8 @@ export default function NationwidePage() {
       </Section>
 
       <Questions questions={c.questions} />
-      <div className="shell">
+      <div className="shell grid gap-6">
+        <RelatedGuides guides={guidesFor('/nationwide')} />
         <Reviewed />
       </div>
 
