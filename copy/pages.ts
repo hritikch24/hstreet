@@ -21,7 +21,7 @@ export const home = () => ({
   howHeading: 'How a price works when you are not in Birmingham',
   how: [
     { step: 'Send photos', text: 'Five photos and four measurements on WhatsApp. Our guide shows exactly which.' },
-    { step: 'Ballpark price', text: 'Usually within a couple of working days, with anything in the photos that changes it.' },
+    { step: 'Ballpark price', text: 'A price range, with anything in the photos that changes it.' },
     { step: 'Survey and drawings', text: 'We check every measurement on site and send drawings for you to sign.' },
     { step: 'Made and fitted', text: 'Made to the drawings, then the team drives out and fits it, usually in one or two days.' },
   ],
@@ -40,7 +40,7 @@ export const home = () => ({
     },
     {
       q: 'How quickly can I get a price?',
-      a: ['Send photos and rough measurements on WhatsApp and we usually reply with a ballpark price within a couple of working days.'],
+      a: ['Send photos and rough measurements on WhatsApp and we reply with a ballpark price and anything in the photos that could change it. The clearer the photos, the quicker it goes.'],
     },
   ] satisfies QA[],
 });
@@ -58,7 +58,7 @@ export const nationwide = () => ({
     },
     {
       title: 'A ballpark price',
-      text: 'We reply with a price range and anything in the photos that could change it. Most people know within a couple of working days whether the job is affordable.',
+      text: 'We reply with a price range and anything in the photos that could change it. Most people can tell from the range whether the job is affordable before anyone visits.',
     },
     {
       title: 'Survey',

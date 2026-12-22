@@ -56,7 +56,7 @@ export const guides = (): Guide[] => [
       {
         heading: 'What happens after you send them?',
         paras: [
-          'We reply with a ballpark price, usually within a couple of working days, and tell you if anything in the photos changes it: a bowed lintel, a step at the door, a sign in the way of a shutter box. If you want to go ahead, we book a survey and then send drawings for you to sign.',
+          'We reply with a ballpark price and tell you if anything in the photos changes it: a bowed lintel, a step at the door, a sign in the way of a shutter box. If you want to go ahead, we book a survey and then send drawings for you to sign.',
           'Installations are UK-wide, so this works wherever your shop is.',
         ],
       },

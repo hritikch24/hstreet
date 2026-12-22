@@ -502,7 +502,7 @@ const coreServices = (): ServicePage[] => [
       { label: 'Can’t lock up', value: resp().emergency },
       { label: 'Where', value: repairReach() },
     ],
-    summary: 'Locks, closers, floor springs and push bars, sorted before closing time.',
+    summary: 'Locks, closers, floor springs and push bars, repaired on site.',
     quoteService: 'door-or-lock',
     questions: [
       {

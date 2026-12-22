@@ -122,7 +122,7 @@ export const installCities = (): InstallCity[] => [
     drive: 'about an hour',
     route: 'the M6 and M69',
     survey:
-      'Leicester is close enough that we can usually survey within days of your first message, and sometimes on the same day as another job nearby.',
+      'Leicester is close enough for a day trip, and when we have another job nearby we group the survey with it.',
     onTheGround: [
       'Belgrave Road is a long run of jewellers, sari and suit shops and sweet centres, with wide display windows and heavy solid shutters. It is busy from late morning, so we start early.',
       'Narborough Road has a mix of small independent shops and takeaways, with parking on side streets.',
