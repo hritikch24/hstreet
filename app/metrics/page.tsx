@@ -27,7 +27,22 @@ export default async function MetricsPage({ searchParams }: PageProps<'/metrics'
 
   const asked = Number(params.hours);
   const hours = ALLOWED.includes(asked) ? asked : 168;
-  const s = await statsPayload(hours);
+  let s: Awaited<ReturnType<typeof statsPayload>>;
+  try {
+    s = await statsPayload(hours);
+  } catch (err) {
+    // Usually the database host is unreachable or over its plan quota.
+    console.error('[metrics] database unavailable', err);
+    return (
+      <div className="min-h-dvh bg-stone p-8 text-ink">
+        <h1 className="text-xl font-semibold">Metrics are unavailable right now</h1>
+        <p className="mt-3 max-w-xl">
+          The database cannot be reached, so there is nothing to count. This is not a fault in the page. New enquiries are still emailed to the office
+          and marked NOT SAVED until the database is back.
+        </p>
+      </div>
+    );
+  }
 
   const seeVisitors = metricsKeyIsStrong() || (await passIsValid((await cookies()).get(PASS_COOKIE)?.value));
   const who = seeVisitors ? await activity(hours) : null;

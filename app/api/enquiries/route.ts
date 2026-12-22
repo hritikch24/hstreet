@@ -59,6 +59,9 @@ export async function POST(request: Request) {
     : null;
 
   const ref = newRef();
+  // The database is a copy for /hq, not the only way a lead reaches the office.
+  // If it is down (for example a Neon quota), the enquiry is still emailed.
+  let saved = true;
   try {
     await store.enquiry.create({
       data: {
@@ -90,14 +93,12 @@ export async function POST(request: Request) {
       },
     });
   } catch (err) {
+    saved = false;
     console.error('[enquiries] not stored', err);
-    return Response.json(
-      { ok: false, message: `Sorry, that didn’t go through. Please call ${profile.phone.value.display} or WhatsApp us instead.` },
-      { status: 500 },
-    );
   }
 
-  await notifyOwner(`${e.jobType === 'repair' ? 'Repair' : 'Install'} enquiry ${ref}: ${serviceLabel(e.service)}, ${reach.town ?? e.place}`, [
+  const mail = await notifyOwner(`${saved ? '' : '[NOT SAVED] '}${e.jobType === 'repair' ? 'Repair' : 'Install'} enquiry ${ref}: ${serviceLabel(e.service)}, ${reach.town ?? e.place}`, [
+    ['Saved in /hq', saved ? 'Yes' : 'NO. The database was unavailable, so this email is the only copy. Follow up from here.'],
     ['Reference', ref],
     ['Type', e.jobType === 'repair' ? 'Repair' : 'New installation'],
     ['Wants', e.wants === 'callback' ? 'A callback' : 'A quote'],
@@ -111,9 +112,17 @@ export async function POST(request: Request) {
     ['Door type', doorLabel(e.doorType) ?? null],
     ['When', timingLabel(e.timing) ?? null],
     ['Message', e.message],
-    ['Photos', files.length ? `${files.length} attached (see /hq)` : null],
+    ['Photos', files.length ? (saved ? `${files.length} attached (see /hq)` : `${files.length} sent but NOT kept. Ask them to send the photos again.`) : null],
     ['Came from', first ? `${sourceOf(first)}, landed on ${first.path}` : null],
   ]);
+
+  // Nothing reached the office: neither the database nor the email. Say so.
+  if (!saved && mail !== 'sent') {
+    return Response.json(
+      { ok: false, message: `Sorry, that didn’t go through. Please call ${profile.phone.value.display} or WhatsApp us instead.` },
+      { status: 500 },
+    );
+  }
 
   return Response.json({ ok: true, ref });
 }
