@@ -36,6 +36,11 @@ export default function RepairsPage() {
             ))}
           </ul>
           <p className="mt-4 max-w-[68ch] font-bold">{c.emergencyNote()}</p>
+          <p className="mt-4">
+            <Link href="/emergency-repairs" className="btn bg-white text-ink hover:bg-stone">
+              Emergency? What to do now
+            </Link>
+          </p>
         </div>
       </section>
 

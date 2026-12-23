@@ -207,8 +207,8 @@ export function TwoAreas() {
         <p className="kicker text-accent">Installations</p>
         <h3 className="sign mt-3 text-[1.8rem] font-normal">Anywhere in the UK</h3>
         <p className="mt-3 text-ink-soft">
-          New shopfronts, roller shutters, grilles, automatic and glass doors, canopies and curtain walling. The team
-          travels to you.
+          New shopfronts and glazing, roller and security shutters, grilles, automatic, glass, steel and garage doors,
+          canopies and curtain walling. The team travels to you.
         </p>
         <Link href="/nationwide" className="more mt-4">
           How a UK-wide job works
@@ -218,7 +218,7 @@ export function TwoAreas() {
         <p className="kicker text-accent">Repairs and emergencies</p>
         <h3 className="sign mt-3 text-[1.8rem] font-normal">Birmingham, up to {radius()} miles</h3>
         <p className="mt-3 text-ink-soft">
-          Shutters, doors, automatic doors, glass and locks, with planned servicing. The emergency line is {lineIs()}{' '}
+          Shutters, shop and garage doors, automatic doors, glass and locks, with planned servicing. The emergency line is {lineIs()}{' '}
           day and night.
         </p>
         <Link href="/repairs" className="more mt-4">

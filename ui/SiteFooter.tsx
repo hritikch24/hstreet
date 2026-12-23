@@ -70,7 +70,12 @@ export function SiteFooter() {
             ))}
             <li>
               <Link href="/repairs" className="font-semibold text-stone no-underline hover:underline">
-                Emergencies and repair areas
+                Repair areas
+              </Link>
+            </li>
+            <li>
+              <Link href="/emergency-repairs" className="font-semibold text-stone no-underline hover:underline">
+                Emergency repairs
               </Link>
             </li>
           </ul>
@@ -93,6 +98,11 @@ export function SiteFooter() {
             <li>
               <Link href="/the-firm" className={quiet}>
                 About the firm
+              </Link>
+            </li>
+            <li>
+              <Link href="/what-we-cover" className={quiet}>
+                What we cover, and where
               </Link>
             </li>
             <li>

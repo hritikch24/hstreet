@@ -7,6 +7,7 @@ import { faqNode, firmNode, graph, ownerNode, pageMeta, pageNode, siteNode } fro
 import { JsonLd, PhotoGrid, Questions } from '@/ui/blocks';
 import { CallbackBox } from '@/ui/CallbackBox';
 import { InstallCards, RepairList } from '@/ui/InstallCards';
+import { JobChooser } from '@/ui/JobChooser';
 import { PhotoForQuote } from '@/ui/reach';
 import { WinterCheck } from '@/ui/WinterCheck';
 
@@ -87,6 +88,9 @@ export default function HomePage() {
         </dl>
       </section>
 
+      {/* Repair, install or emergency: each with the contact route that suits it. */}
+      <JobChooser />
+
       {/* Christmas and New Year, until 5 Jan 2027. */}
       <WinterCheck miles={radius()} />
 
@@ -108,6 +112,10 @@ export default function HomePage() {
           Not in Birmingham? We fit anywhere in the UK.{' '}
           <Link href="/nationwide" className="more">
             How a UK-wide job works
+          </Link>{' '}
+          ·{' '}
+          <Link href="/what-we-cover" className="more">
+            Everything we fit and repair
           </Link>
         </p>
       </section>
@@ -129,6 +137,9 @@ export default function HomePage() {
               </Link>
               <Link href="/get-a-quote?job=repair" className="btn border border-stone/50 text-stone hover:bg-stone/10">
                 Book a repair
+              </Link>
+              <Link href="/emergency-repairs" className="btn border border-stone/50 text-stone hover:bg-stone/10">
+                Emergency now
               </Link>
             </div>
           </div>

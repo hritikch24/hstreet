@@ -1,4 +1,5 @@
 import { absolute, profile } from '@/business/profile';
+import { coveragePage, coverRows, emergencyPage } from '@/copy/coverage';
 import { allGuides } from '@/copy/guides';
 import { installCities } from '@/copy/install-cities';
 import { home, nationwide, repairsHub } from '@/copy/pages';
@@ -30,6 +31,12 @@ export function GET() {
     '',
     ...qa(home().questions),
   ];
+  const cover = coveragePage();
+  out.push(`## ${cover.h1} (${absolute(cover.path)})`, cover.answer, '');
+  for (const r of coverRows()) out.push(`- ${r.what}: ${r.covers}.${r.install ? ' Installed anywhere in the UK.' : ''}${r.repair ? ' Repaired within the Birmingham repair area.' : ''}`);
+  out.push('', ...qa(cover.questions));
+  const emergency = emergencyPage();
+  out.push(`## ${emergency.h1} (${absolute(emergency.path)})`, emergency.answer, '', ...emergency.while.map((w) => `- ${w}`), '', ...qa(emergency.questions));
   for (const s of [...services(), ...publishedGaragePages()]) {
     out.push(`## ${s.name} (${absolute(s.path)})`, s.answer, '');
     for (const t of s.compare ?? []) {

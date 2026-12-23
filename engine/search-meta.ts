@@ -213,6 +213,7 @@ const PRICE_KEY: Record<string, keyof typeof profile.prices.value> = {
   '/automatic-door-repairs': 'autoDoorRepair',
   '/shopfront-servicing': 'servicingVisit',
   '/emergency-board-up': 'boardUp',
+  '/emergency-repairs': 'emergencyCallout',
 };
 
 export function serviceNode(s: ServicePage): Node {
@@ -239,6 +240,31 @@ export function serviceNode(s: ServicePage): Node {
         }
       : undefined,
   });
+}
+
+/**
+ * Every line of work as one catalogue, for /what-we-cover: each offer points
+ * at the full Service node on that line's page.
+ */
+export function catalogNode(path: string, name: string, lines: ServicePage[]): Node {
+  return {
+    '@type': 'OfferCatalog',
+    '@id': `${absolute(path)}#hss-catalog`,
+    name,
+    url: absolute(path),
+    itemListElement: lines.map((s) => ({
+      '@type': 'Offer',
+      // The full node (provider, prices, the repair circle) lives on the line's own page under the same @id.
+      itemOffered: {
+        '@type': 'Service',
+        '@id': `${absolute(s.path)}#hss-service`,
+        name: s.name,
+        serviceType: s.serviceType,
+        url: absolute(s.path),
+        areaServed: s.kind === 'install' && !s.local ? unitedKingdom : repairAreaServed()[0],
+      },
+    })),
+  };
 }
 
 export function faqNode(path: string, questions: QA[]): Node | undefined {

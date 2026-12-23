@@ -3,7 +3,8 @@ import { quotePage } from '@/copy/pages';
 import { graph, pageMeta, pageNode, trailNode } from '@/engine/search-meta';
 import { JsonLd, Opening } from '@/ui/blocks';
 import { QuoteForm } from '@/ui/QuoteForm';
-import { PhotoForQuote } from '@/ui/reach';
+import Link from 'next/link';
+import { CallLink, PhotoForQuote } from '@/ui/reach';
 
 const c = quotePage();
 export const metadata = pageMeta({ path: '/get-a-quote', title: c.title, description: c.description });
@@ -27,6 +28,16 @@ export default function QuotePage() {
           </div>
         </section>
         <aside className="grid gap-4 lg:sticky lg:top-4">
+          <div className="rounded-[2px] bg-accent p-4 text-white" data-where="quote-emergency">
+            <p className="font-bold">Shop can’t be locked right now?</p>
+            <p className="mt-1 text-[0.98rem]">
+              Don’t wait for the form: call{' '}
+              <CallLink className="font-bold text-white underline">{profile.phone.value.display}</CallLink>.{' '}
+              <Link href="/emergency-repairs" className="text-white underline">
+                Emergency repairs
+              </Link>
+            </p>
+          </div>
           <PhotoForQuote />
           <div className="rounded-[2px] border border-dashed border-ink-soft p-4 text-[0.98rem]">
             <p className="font-bold text-ink">Repairs: Birmingham and up to {radius()} miles</p>

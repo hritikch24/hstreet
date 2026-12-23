@@ -71,8 +71,11 @@ export function SiteHeader() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/repairs" className="mt-4 inline-block font-semibold text-accent">
+                <Link href="/emergency-repairs" className="mt-4 inline-block font-semibold text-accent">
                   Emergency line, 24 hours
+                </Link>
+                <Link href="/what-we-cover" className="mt-2 block font-semibold">
+                  Everything we cover, and where
                 </Link>
               </div>
             </div>

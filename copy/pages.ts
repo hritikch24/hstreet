@@ -13,7 +13,7 @@ export const home = () => ({
   description: profile.oneLiner,
   kicker: 'Birmingham fitters',
   h1: 'New shopfronts, shutters and doors, fitted across the UK',
-  answer: `We make and fit aluminium shopfronts, roller shutters, automatic doors and steel and aluminium doors for independent shops, and we fit them anywhere in the UK. Repairs are separate: we cover Birmingham and up to ${radius()} miles from it, and the emergency line is ${lineIs()} day and night.`,
+  answer: `We make and fit aluminium shopfronts, shop glazing, roller and security shutters, and automatic, steel, aluminium and garage doors, and we fit them anywhere in the UK. Repairs are separate: we cover Birmingham and up to ${radius()} miles from it, and the emergency line is ${lineIs()} day and night.`,
   ask: 'Send us a photo of your shopfront on WhatsApp and we will come back with a price.',
   linesHeading: 'What we fit',
   proofHeading: 'Recent work',
