@@ -13,6 +13,8 @@
  */
 import Link from 'next/link';
 import { conversion } from '@/ui/Beacon';
+import { SendAnotherWay } from '@/ui/SendAnotherWay';
+import { fieldsFrom, type FallbackFields } from '@/engine/lead-fallback';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   BOT_REF,
@@ -104,6 +106,8 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
   const [message, setMessage] = useState('');
   const [ref, setRef] = useState('');
   const [photos, setPhotos] = useState<File[]>([]);
+  // Set when the office could not be reached: the visitor's details, ready to send by WhatsApp or email.
+  const [offline, setOffline] = useState<{ fields: FallbackFields; photoCount: number } | null>(null);
   const previewRaw = useSyncExternalStore(noSubscribe, readPreview, () => null);
   const [dropPreview, setDropPreview] = useState(false);
   let preview: Preview | null = null;
@@ -178,7 +182,9 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
     if (outside) return;
 
     setProblems({});
+    setOffline(null);
     setState('sending');
+    const sent = { fields: fieldsFrom(data), photoCount: photos.length + (preview ? 2 : 0) };
     let room = MAX_PHOTOS;
     if (preview) {
       data.set('message', [preview.summary, String(data.get('message') ?? '')].filter(Boolean).join('\n\n'));
@@ -208,12 +214,21 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
         setState('idle');
         return;
       }
-      if (body.problems) setProblems(body.problems);
-      setMessage(body.message ?? 'Please check the highlighted answers.');
+      if (body.problems) {
+        setProblems(body.problems);
+        setMessage(body.message ?? 'Please check the highlighted answers.');
+        setState('failed');
+        setFocusTick((n) => n + 1);
+        return;
+      }
+      // Nothing reached the office: hand the visitor their details to send another way.
+      setOffline(sent);
+      setMessage('');
       setState('failed');
-      setFocusTick((n) => n + 1);
     } catch {
-      setMessage('That didn’t send. Please try again, or call us.');
+      // Network down, timeout, or a non-JSON error page.
+      setOffline(sent);
+      setMessage('');
       setState('failed');
     }
   }
@@ -501,6 +516,8 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
         <label htmlFor="shop_website">Leave this empty</label>
         <input id="shop_website" name="shop_website" tabIndex={-1} autoComplete="off" />
       </div>
+
+      {state === 'failed' && offline && <SendAnotherWay fields={offline.fields} photoCount={offline.photoCount} />}
 
       {state === 'failed' && message && (
         <p className="font-bold text-accent" role="alert">

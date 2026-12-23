@@ -7,6 +7,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { conversion } from '@/ui/Beacon';
 import { BOT_REF } from '@/engine/enquiry-shape';
+import { fieldsFrom, type FallbackFields } from '@/engine/lead-fallback';
+import { SendAnotherWay } from '@/ui/SendAnotherWay';
 
 interface Props {
   job: 'install' | 'repair';
@@ -27,6 +29,7 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
   const [message, setMessage] = useState('');
   const [problems, setProblems] = useState<Record<string, string>>({});
+  const [offline, setOffline] = useState<FallbackFields | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [focusTick, setFocusTick] = useState(0);
   useEffect(() => {
@@ -48,6 +51,7 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
     data.set('contactBy', 'phone');
     data.set('visit', visitId());
     setProblems({});
+    setOffline(null);
     setState('sending');
     try {
       const res = await fetch('/api/enquiries', { method: 'POST', body: data });
@@ -57,14 +61,19 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
         setState('done');
         return;
       }
-      setProblems(body.problems ?? {});
-      setMessage(
-        body.problems ? Object.values(body.problems)[0] : body.message ?? 'That didn’t send. Please try again or call us.',
-      );
+      if (!body.problems) {
+        // Nothing reached the office: hand the visitor their details to send another way.
+        setOffline(fieldsFrom(data));
+        setState('failed');
+        return;
+      }
+      setProblems(body.problems);
+      setMessage(Object.values(body.problems)[0]);
       setState('failed');
       setFocusTick((n) => n + 1);
     } catch {
-      setMessage('That didn’t send. Please try again or call us.');
+      // Network down, timeout, or a non-JSON error page.
+      setOffline(fieldsFrom(data));
       setState('failed');
     }
   }
@@ -121,7 +130,12 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
           {state === 'sending' ? 'Sending…' : 'Call me back'}
         </button>
       </div>
-      {state === 'failed' && Object.keys(problems).length === 0 && (
+      {state === 'failed' && offline && (
+        <div className="mt-3">
+          <SendAnotherWay fields={offline} ink={ink} />
+        </div>
+      )}
+      {state === 'failed' && !offline && Object.keys(problems).length === 0 && (
         <p className={`mt-2 text-[0.95rem] font-bold ${ink ? 'text-stone' : 'text-accent'}`} role="alert">
           {message}
         </p>
