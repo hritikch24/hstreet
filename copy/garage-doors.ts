@@ -33,7 +33,7 @@ const repairNotes: Record<GarageDoorKind, string> = {
 
 const installNotes: Record<GarageDoorKind, string[]> = {
   roller: ['Roller', 'Coils into a box above the opening', 'Short drives, cars parked close', 'Needs a power supply; box must fit inside or outside the lintel'],
-  sectional: ['Sectional', 'Lifts straight up, then runs back under the roof', 'Attached garages, good insulation', 'Needs clear headroom and ceiling depth for the tracks'],
+  sectional: ['Sectional', 'Lifts straight up, then runs back under the roof', 'Attached garages, good insulation', 'Needs clear headroom, and room under the ceiling for the tracks'],
   'up-and-over': ['Up-and-over', 'One leaf tilts out and slides up', 'Simple, works well by hand', 'Swings out about a metre as it opens'],
   'side-hinged': ['Side-hinged', 'Two leaves open outwards like gates', 'Workshops, walking in without opening fully', 'Needs space on the drive for both leaves'],
 };

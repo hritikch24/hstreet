@@ -544,8 +544,10 @@ export const servicePages = (): ServicePage[] => [...services(), ...(garageLive(
 /** Garage pages once published (never drafts), for the footer and llms.txt. */
 export const publishedGaragePages = (): ServicePage[] => (garageDoors.isPlaceholder ? [] : garageServices());
 
-export const installServices = () => services().filter((s) => s.kind === 'install');
-export const repairServices = () => services().filter((s) => s.kind === 'repair');
+/** Every public service page, garage pages included once published: menus, footers, hubs and "we also fit" lists. */
+export const listedServices = (): ServicePage[] => [...services(), ...publishedGaragePages()];
+export const installServices = () => listedServices().filter((s) => s.kind === 'install');
+export const repairServices = () => listedServices().filter((s) => s.kind === 'repair');
 export const serviceAt = (path: string) => {
   const s = services().find((x) => x.path === path);
   if (!s) throw new Error(`No service page at ${path}`);

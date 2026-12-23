@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { radius } from '@/business/profile';
 import { photoByName, photosFor } from '@/copy/job-photos';
 import { guidesFor } from '@/copy/related';
-import { servicePages as services } from '@/copy/services';
+import { listedServices, servicePages as services } from '@/copy/services';
 import { faqNode, graph, pageMeta, pageNode, serviceNode, trailNode } from '@/engine/search-meta';
 import {
   CompareTable,
@@ -55,7 +55,7 @@ export default async function ServicePage({ params }: PageProps<'/[service]'>) {
   const trail = [{ name: 'Home', path: '/' }, ...(hub ? [hub] : []), { name: s.name, path: s.path }];
   const hero = s.photos ? photoByName(s.photos.hero) : null;
   const photos = s.photos && s.photos.gallery !== false ? photosFor(s.photos.line).filter((p) => p.file !== hero?.file) : [];
-  const others = services().filter((x) => x.kind === s.kind && x.path !== s.path);
+  const others = listedServices().filter((x) => x.kind === s.kind && x.path !== s.path);
   const first = s.questions.slice(0, 2);
   const rest = s.questions.slice(2);
 
