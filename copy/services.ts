@@ -7,7 +7,7 @@
  * same array feeds the FAQPage JSON-LD for that page. Nothing goes in the
  * markup that isn't on the page.
  */
-import { priceBasis, guidePrice, priceRange, profile, radius, vatNote } from '@/business/profile';
+import { lineIs, priceBasis, guidePrice, priceRange, profile, radius, vatNote } from '@/business/profile';
 import type { WorkLine } from '@/copy/job-photos';
 import { garageDoors, garageLive } from '@/business/profile';
 import { garageServices } from '@/copy/garage-doors';
@@ -508,7 +508,7 @@ const coreServices = (): ServicePage[] => [
       {
         q: 'My shop door won’t lock. Can you come tonight?',
         a: [
-          `If the shop cannot be secured, treat it as an emergency: call or WhatsApp and we aim to be there ${resp().emergency}. The emergency line is answered ${profile.emergencyHours.value.toLowerCase()}.`,
+          `If the shop cannot be secured, treat it as an emergency: call or WhatsApp and we aim to be there ${resp().emergency}. The emergency line is ${lineIs()} ${profile.emergencyHours.value.toLowerCase()}.`,
         ],
       },
       {

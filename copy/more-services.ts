@@ -8,7 +8,7 @@
  *
  * No photograph is used unless it genuinely shows the work on the page.
  */
-import { guidePrice, priceBasis, priceRange, profile, radius, vatNote } from '@/business/profile';
+import { guidePrice, lineIs, priceBasis, priceRange, profile, radius, vatNote } from '@/business/profile';
 import type { ServicePage } from '@/copy/services';
 
 const lead = () => profile.leadTimes.value;
@@ -324,7 +324,7 @@ export const moreServices = (): ServicePage[] => [
     title: 'Emergency Board-Up After a Break-In, Birmingham',
     description: `Shop broken into or window smashed? We board up and make it secure day or night across Birmingham and ${radius()} miles, usually from ${guidePrice('boardUp')}.`,
     h1: 'Emergency board-up after a break-in',
-    answer: `If your shop has been broken into, hit by a vehicle or had a window smashed, we come out, make it safe and board up the opening so you can lock up. The emergency line is answered ${profile.emergencyHours.value.toLowerCase()}, and we aim to reach you ${resp().emergency}. Boarding a standard front costs ${guidePrice('boardUp')}.`,
+    answer: `If your shop has been broken into, hit by a vehicle or had a window smashed, we come out, make it safe and board up the opening so you can lock up. The emergency line is ${lineIs()} ${profile.emergencyHours.value.toLowerCase()}, and we aim to reach you ${resp().emergency}. Boarding a standard front costs ${guidePrice('boardUp')}.`,
     keyFacts: [
       { label: 'Board-up, guide', value: priceRange('boardUp') },
       { label: 'Emergency line', value: profile.emergencyHours.value },

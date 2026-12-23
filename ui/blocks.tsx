@@ -3,7 +3,7 @@
  */
 import Image from 'next/image';
 import Link from 'next/link';
-import { profile, radius } from '@/business/profile';
+import { lineIs, profile, radius } from '@/business/profile';
 import type { JobPhoto } from '@/copy/job-photos';
 import type { Compare, QA } from '@/copy/services';
 import type { Crumb } from '@/engine/search-meta';
@@ -218,7 +218,7 @@ export function TwoAreas() {
         <p className="kicker text-accent">Repairs and emergencies</p>
         <h3 className="sign mt-3 text-[1.8rem] font-normal">Birmingham, up to {radius()} miles</h3>
         <p className="mt-3 text-ink-soft">
-          Shutters, doors, automatic doors, glass and locks, with planned servicing. The emergency line is answered
+          Shutters, doors, automatic doors, glass and locks, with planned servicing. The emergency line is {lineIs()}{' '}
           day and night.
         </p>
         <Link href="/repairs" className="more mt-4">

@@ -208,6 +208,20 @@ export const profile: Profile = {
   pricesCheckedOn: confirmed('2026-10-26'),
 };
 
+/**
+ * ONE switch for claims the repo holds no evidence for (24 Dec 2026). Default
+ * hidden: flip to true only once the owner confirms each item below.
+ *  - "The emergency line is ANSWERED day and night / every day of the year":
+ *    a promise that every call is picked up. While hidden the site says the
+ *    line is OPEN, which is the confirmed opening-hours fact.
+ *  - London page: "we often book the survey on the same trip as another job"
+ *    (implies a run of London jobs; no London job is on file).
+ */
+export const SHOW_UNEVIDENCED_PROOF = false;
+
+/** "answered" or "open", for the emergency line. */
+export const lineIs = () => (SHOW_UNEVIDENCED_PROOF ? 'answered' : 'open');
+
 /** Canonical origin, no trailing slash. */
 export const origin = `https://${profile.host}`;
 

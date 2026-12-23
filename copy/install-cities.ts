@@ -10,6 +10,7 @@
  *
  * Distances and drive times are approximate, by road, from central Birmingham.
  */
+import { SHOW_UNEVIDENCED_PROOF } from '@/business/profile';
 import type { QA } from '@/copy/services';
 
 export interface InstallCity {
@@ -37,7 +38,7 @@ export const installCities = (): InstallCity[] => [
     drive: 'two and a half to three hours',
     route: 'the M40 or the M1',
     survey:
-      'We price from your photos and measurements first, then survey in person before anything is made. For London we often book the survey on the same trip as another job, which keeps the cost down.',
+      `We price from your photos and measurements first, then survey in person before anything is made.${SHOW_UNEVIDENCED_PROOF ? ' For London we often book the survey on the same trip as another job, which keeps the cost down.' : ''}`,
     onTheGround: [
       'The whole of Greater London is inside the Ultra Low Emission Zone, and the central zone has the Congestion Charge on top. Both are part of our travel cost, not an extra.',
       'On a red route there is no stopping outside most shops, so we book a parking bay suspension with the borough where one is needed. Boroughs want notice for this, so it goes in the plan from the start.',

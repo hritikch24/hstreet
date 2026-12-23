@@ -2,7 +2,7 @@
  * Copy for the hub and standing pages: home, /nationwide, /repairs, /prices,
  * /our-work, /the-firm, /talk-to-us, /get-a-quote and /privacy-notice.
  */
-import { guidePrice, profile, radius } from '@/business/profile';
+import { guidePrice, lineIs, profile, radius } from '@/business/profile';
 import type { QA } from '@/copy/services';
 
 const lead = () => profile.leadTimes.value;
@@ -13,7 +13,7 @@ export const home = () => ({
   description: profile.oneLiner,
   kicker: 'Birmingham fitters',
   h1: 'New shopfronts, shutters and doors, fitted across the UK',
-  answer: `We make and fit aluminium shopfronts, roller shutters, automatic doors and steel and aluminium doors for independent shops, and we fit them anywhere in the UK. Repairs are separate: we cover Birmingham and up to ${radius()} miles from it, and the emergency line is answered day and night.`,
+  answer: `We make and fit aluminium shopfronts, roller shutters, automatic doors and steel and aluminium doors for independent shops, and we fit them anywhere in the UK. Repairs are separate: we cover Birmingham and up to ${radius()} miles from it, and the emergency line is ${lineIs()} day and night.`,
   ask: 'Send us a photo of your shopfront on WhatsApp and we will come back with a price.',
   linesHeading: 'What we fit',
   proofHeading: 'Recent work',
@@ -114,7 +114,7 @@ export const nationwide = () => ({
 
 export const repairsHub = () => ({
   title: 'Shopfront & Shutter Repairs in Birmingham',
-  description: `Shutter, door, lock and shop glass repairs and emergency callouts across Birmingham and up to ${radius()} miles out. Emergency line answered ${profile.emergencyHours.value.toLowerCase()}.`,
+  description: `Shutter, door, lock and shop glass repairs and emergency callouts across Birmingham and up to ${radius()} miles out. Emergency line ${lineIs()} ${profile.emergencyHours.value.toLowerCase()}.`,
   h1: 'Repairs and emergency callouts in Birmingham',
   answer: `We repair shop shutters, doors, locks and broken shopfront glass in Birmingham and up to ${radius()} miles from it. We aim to reach an emergency ${resp().emergency} and other repairs ${resp().standard}; most shutter repairs cost ${guidePrice('shutterRepair')}. Further out than that we don’t take repairs.`,
   emergencyHeading: 'What counts as an emergency?',
@@ -124,7 +124,7 @@ export const repairsHub = () => ({
     'Something is hanging or loose and could fall on someone.',
   ],
   emergencyNote: () =>
-    `The emergency line is answered ${profile.emergencyHours.value.toLowerCase()}. An emergency callout is ${guidePrice('emergencyCallout')} before parts, and you are told that before we set off.`,
+    `The emergency line is ${lineIs()} ${profile.emergencyHours.value.toLowerCase()}. An emergency callout is ${guidePrice('emergencyCallout')} before parts, and you are told that before we set off.`,
   areasHeading: 'Where the repair van goes',
   areasIntro: `Anywhere within about ${radius()} miles of Birmingham. These are the areas we cover most closely, with the main shopping roads and anything that affects how we get to you:`,
   outsideHeading: `More than ${radius()} miles from Birmingham?`,

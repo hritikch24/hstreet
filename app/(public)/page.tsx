@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { profile, radius } from '@/business/profile';
+import { lineIs, profile, radius, SHOW_UNEVIDENCED_PROOF } from '@/business/profile';
 import { home } from '@/copy/pages';
 import { photoByName } from '@/copy/job-photos';
 import { faqNode, firmNode, graph, ownerNode, pageMeta, pageNode, siteNode } from '@/engine/search-meta';
@@ -74,7 +74,7 @@ export default function HomePage() {
           {[
             ['Installed UK-wide', 'Priced from your photos and surveyed before anything is made.'],
             [`Repairs within ${radius()} miles`, 'Shutters, glass, locks and doors, from Birmingham.'],
-            ['Emergency line, 24 hours', 'Answered every day of the year.'],
+            ['Emergency line, 24 hours', SHOW_UNEVIDENCED_PROOF ? 'Answered every day of the year.' : `Call or WhatsApp ${profile.phone.value.display}.`],
           ].map(([t, d], i) => (
             <div
               key={t}
@@ -119,8 +119,8 @@ export default function HomePage() {
             <p className="kicker text-accent-soft">Repairs and emergencies</p>
             <h2 className="mt-4 text-[2.2rem] !text-stone sm:text-[3rem]">Birmingham and up to {radius()} miles</h2>
             <p className="mt-5 max-w-[46ch] text-stone/75">
-              Stuck shutters, broken glass, automatic doors that won’t open, doors that won’t lock. The emergency line is
-              answered day and night, and we aim to reach you {profile.response.value.emergency}. Further out than that we
+              Stuck shutters, broken glass, automatic doors that won’t open, doors that won’t lock. The emergency line is{' '}
+              {lineIs()} day and night, and we aim to reach you {profile.response.value.emergency}. Further out than that we
               don’t take repairs.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

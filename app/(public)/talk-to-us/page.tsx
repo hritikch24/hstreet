@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { addressLine, hasStreetAddress, hoursText, profile, radius } from '@/business/profile';
+import { addressLine, hasStreetAddress, hoursText, profile, radius, SHOW_UNEVIDENCED_PROOF } from '@/business/profile';
 import { contactPage } from '@/copy/pages';
 import { firmNode, graph, pageMeta, pageNode, trailNode } from '@/engine/search-meta';
 import { JsonLd, Opening, Section } from '@/ui/blocks';
@@ -28,7 +28,7 @@ export default function TalkToUsPage() {
           </div>
           <div className="panel p-5">
             <h2 className="text-[1.3rem]">Phone</h2>
-            <p className="mt-2">Best for a repair, or anything urgent. We answer day and night.</p>
+            <p className="mt-2">Best for a repair, or anything urgent. {SHOW_UNEVIDENCED_PROOF ? 'We answer day and night.' : 'The line is open day and night.'}</p>
             <CallLink className="btn btn-accent mt-3">
               <PhoneGlyph /> {profile.phone.value.display}
             </CallLink>

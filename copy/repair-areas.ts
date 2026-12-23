@@ -7,7 +7,7 @@
  *
  * Response times and prices come from business/profile.ts.
  */
-import { guidePrice, profile, radius } from '@/business/profile';
+import { guidePrice, lineIs, profile, radius } from '@/business/profile';
 import type { QA } from '@/copy/services';
 
 export interface RepairArea {
@@ -37,7 +37,7 @@ export const repairAreas = (): RepairArea[] => [
     postcodes: 'B23 and B24',
     council: 'Birmingham City Council',
     title: 'Shutter & Shopfront Repairs in Erdington',
-    description: `Stuck shutters, jammed shop doors and broken shop glass repaired in Erdington, B23 and B24. Emergency line answered ${profile.emergencyHours.value.toLowerCase()}.`,
+    description: `Stuck shutters, jammed shop doors and broken shop glass repaired in Erdington, B23 and B24. Emergency line ${lineIs()} ${profile.emergencyHours.value.toLowerCase()}.`,
     answer: `${opening('Erdington')} Erdington is well inside our Birmingham repair area.`,
     roads: [
       { name: 'Erdington High Street', note: 'the main run of shops, from Six Ways towards the station end; busy with buses all day' },
@@ -212,7 +212,7 @@ export const repairAreas = (): RepairArea[] => [
       {
         q: 'Can you repair on a Sunday?',
         a: [
-          `Emergencies, yes: the emergency line is answered ${profile.emergencyHours.value.toLowerCase()}. Planned repairs are booked in our normal hours.`,
+          `Emergencies, yes: the emergency line is ${lineIs()} ${profile.emergencyHours.value.toLowerCase()}. Planned repairs are booked in our normal hours.`,
         ],
       },
     ],
