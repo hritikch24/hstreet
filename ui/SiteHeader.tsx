@@ -3,6 +3,7 @@ import { profile, radius } from '@/business/profile';
 import { installServices, repairServices } from '@/copy/services';
 import { Disclosure } from '@/ui/Disclosure';
 import { CallLink, PhoneGlyph } from '@/ui/reach';
+import { QuoteCta } from '@/ui/QuoteCta';
 
 const links = [
   { href: '/repairs', label: 'Repairs' },
@@ -27,6 +28,7 @@ function Chevron() {
 export function SiteHeader() {
   const installs = installServices();
   const repairs = repairServices();
+  const repairPaths = repairs.map((s) => s.path);
   return (
     <header className="masthead no-print relative z-30">
       <div className="shell flex h-[4.5rem] items-center justify-between gap-2 sm:gap-4 lg:h-[5.25rem]">
@@ -90,9 +92,7 @@ export function SiteHeader() {
             <PhoneGlyph />
             <span className="sr-only">Call {profile.phone.value.display}</span>
           </CallLink>
-          <Link href="/get-a-quote" className="btn btn-accent hidden min-h-0 py-3 sm:inline-flex">
-            Get a quote
-          </Link>
+          <QuoteCta repairPaths={repairPaths} className="btn btn-accent hidden min-h-0 py-3 sm:inline-flex" />
 
           <Disclosure
             className="relative lg:hidden"
@@ -132,9 +132,7 @@ export function SiteHeader() {
                   </li>
                 ))}
               </ul>
-              <Link href="/get-a-quote" className="btn btn-accent mt-3 w-full">
-                Get a quote
-              </Link>
+              <QuoteCta repairPaths={repairPaths} className="btn btn-accent mt-3 w-full" />
             </nav>
           </Disclosure>
         </div>
