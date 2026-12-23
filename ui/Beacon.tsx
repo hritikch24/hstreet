@@ -10,6 +10,7 @@
  */
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { track } from '@/ui/track';
 
 const VISIT_KEY = 'hss.visit';
 export const OPT_OUT_KEY = 'hss.count-me-not';
@@ -118,11 +119,16 @@ export function Beacon() {
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('a[data-tap]') as HTMLAnchorElement | null;
+      const a = (e.target as Element | null)?.closest?.('a[data-tap], a[href^="mailto:"], a[href^="tel:"], a[href*="wa.me/"]') as HTMLAnchorElement | null;
       if (!a || optedOut()) return;
-      if (a.dataset.tap === 'call' || a.dataset.tap === 'whatsapp') conversion(a.dataset.tap);
+      // Every call, WhatsApp and email link counts, tagged or not.
+      const kind = a.dataset.tap ?? (a.href.startsWith('tel:') ? 'call' : a.href.startsWith('mailto:') ? 'email' : 'whatsapp');
+      const where = a.dataset.where ?? a.closest<HTMLElement>('[data-where]')?.dataset.where;
+      track(kind === 'call' ? 'tap_call' : kind === 'email' ? 'tap_email' : 'tap_whatsapp', { where });
+      if (kind !== 'call' && kind !== 'whatsapp') return;
+      conversion(kind);
       send('/api/beacon/tap', {
-        kind: a.dataset.tap,
+        kind,
         target: a.href,
         path: location.pathname,
         referrer: document.referrer || null,

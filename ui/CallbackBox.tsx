@@ -9,6 +9,8 @@ import { conversion } from '@/ui/Beacon';
 import { BOT_REF } from '@/engine/enquiry-shape';
 import { fieldsFrom, type FallbackFields } from '@/engine/lead-fallback';
 import { SendAnotherWay } from '@/ui/SendAnotherWay';
+import { postEnquiry } from '@/ui/post-enquiry';
+import { track } from '@/ui/track';
 
 interface Props {
   job: 'install' | 'repair';
@@ -53,29 +55,29 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
     setProblems({});
     setOffline(null);
     setState('sending');
-    try {
-      const res = await fetch('/api/enquiries', { method: 'POST', body: data });
-      const body = (await res.json()) as { ok: boolean; ref?: string; problems?: Record<string, string>; message?: string };
-      if (body.ok) {
-        if (body.ref !== BOT_REF) conversion('enquiry');
-        setState('done');
-        return;
+    const ev = { form: 'callback', job, service };
+    track('form_submit', ev);
+    const { body, reason } = await postEnquiry(data);
+    if (body?.ok) {
+      if (body.ref !== BOT_REF) {
+        conversion('enquiry');
+        track('form_success', ev);
       }
-      if (!body.problems) {
-        // Nothing reached the office: hand the visitor their details to send another way.
-        setOffline(fieldsFrom(data));
-        setState('failed');
-        return;
-      }
-      setProblems(body.problems);
-      setMessage(Object.values(body.problems)[0]);
-      setState('failed');
-      setFocusTick((n) => n + 1);
-    } catch {
-      // Network down, timeout, or a non-JSON error page.
+      setState('done');
+      return;
+    }
+    if (!body?.problems) {
+      // Nothing reached the office (server error, timeout, no network): hand the visitor their details to send another way.
+      track('form_failure', { ...ev, reason: reason ?? 'server' });
       setOffline(fieldsFrom(data));
       setState('failed');
+      return;
     }
+    track('form_failure', { ...ev, reason: 'validation' });
+    setProblems(body.problems);
+    setMessage(Object.values(body.problems)[0]);
+    setState('failed');
+    setFocusTick((n) => n + 1);
   }
 
   const box = ink ? 'rounded-[2px] border border-stone/30 bg-ink-deep/60 p-4 text-stone' : 'panel p-4';
@@ -92,7 +94,12 @@ export function CallbackBox({ job, service, tone = 'panel', heading = 'Rather we
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className={box}>
+    <form ref={formRef} onSubmit={submit} className={box} method="post" action="/api/enquiries" encType="multipart/form-data">
+      {/* Read by the API when the form is posted without JavaScript; the script sets the same values. */}
+      <input type="hidden" name="jobType" value={job} />
+      <input type="hidden" name="service" value={service} />
+      <input type="hidden" name="wants" value="callback" />
+      <input type="hidden" name="contactBy" value="phone" />
       <p className={`font-bold ${ink ? 'text-stone' : 'text-ink'}`}>{heading}</p>
       <p className={`mt-0.5 text-[0.95rem] ${ink ? 'text-stone/85' : 'text-slate'}`}>
         Leave your number and we’ll ring you back.

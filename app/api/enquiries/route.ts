@@ -3,6 +3,8 @@ import { reachOf } from '@/engine/coverage';
 import { BOT_REF, checkEnquiry, doorLabel, MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTO_TYPES, serviceLabel, timingLabel } from '@/engine/enquiry-shape';
 import { fanOut, rowsToHtml, rowsToText, sendResend, sendTelegram, sendWarning, within, type Channel, type Row } from '@/engine/lead-delivery';
 import { leadEnv } from '@/engine/lead-env';
+import { fieldsFrom } from '@/engine/lead-fallback';
+import { htmlResponse, noScriptPage, rescueLinks, wantsHtml } from '@/engine/no-script-reply';
 import { store } from '@/engine/store';
 import { sourceOf } from '@/engine/visit-source';
 
@@ -18,29 +20,60 @@ export const maxDuration = 30;
 
 const SITE = 'highstreet';
 
+const failMessage = () => `Sorry, that didn’t go through. Please call ${profile.phone.value.display} or WhatsApp us instead.`;
+
+/**
+ * Nothing reached the office. The visitor always leaves with a way to send
+ * the same details (WhatsApp, email, call), and a full copy goes to the
+ * server log so the office can still recover it. Needs no env and no DB.
+ */
+function notDelivered(form: FormData, html: boolean, photoCount: number, reason: string) {
+  const fields = fieldsFrom(form);
+  console.error(JSON.stringify({ event: 'lead_fallback_copy', site: SITE, reason, lead: { ...fields, photoCount, receivedAt: new Date().toISOString() } }));
+  if (html) return htmlResponse(noScriptPage({ kind: 'failed' }, fields), 500);
+  return Response.json({ ok: false, rescue: rescueLinks(fields, photoCount), message: failMessage() }, { status: 500 });
+}
+
 export async function POST(request: Request) {
+  const html = wantsHtml(request);
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
+    if (html) return htmlResponse(noScriptPage({ kind: 'failed' }, {}), 400);
     return Response.json({ ok: false, message: 'The form could not be read. Please try again.' }, { status: 400 });
   }
+  try {
+    return await handle(request, form, html);
+  } catch (err) {
+    // Any crash (a bad deploy, a missing env, a library throwing) still ends in a rescue, never a bare 500.
+    const photos = form.getAll('photos').filter((f) => f instanceof File && f.size > 0).length;
+    return notDelivered(form, html, photos, `handler crashed: ${String(err instanceof Error ? err.message : err).slice(0, 160)}`);
+  }
+}
 
+async function handle(request: Request, form: FormData, html: boolean): Promise<Response> {
   // Bots fill in the hidden field; people never see it.
-  if (String(form.get('shop_website') ?? '').trim()) return Response.json({ ok: true, ref: BOT_REF });
+  if (String(form.get('shop_website') ?? '').trim()) {
+    return html ? htmlResponse(noScriptPage({ kind: 'sent', ref: BOT_REF }, {})) : Response.json({ ok: true, ref: BOT_REF });
+  }
 
-  const raw = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === 'string'));
+  const raw: Record<string, unknown> = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === 'string'));
+  // A plain HTML post (no script) carries the radio's own name and no `wants`.
+  if (!raw.jobType && typeof raw.jobTypeChoice === 'string') raw.jobType = raw.jobTypeChoice;
   const checked = checkEnquiry(raw);
-  if (!checked.ok) return Response.json({ ok: false, problems: checked.problems }, { status: 422 });
+  const problems = (p: Record<string, string>) =>
+    html
+      ? htmlResponse(noScriptPage({ kind: 'problems', problems: p }, fieldsFrom(form)), 422)
+      : Response.json({ ok: false, problems: p }, { status: 422 });
+  if (!checked.ok) return problems(checked.problems as Record<string, string>);
   const e = checked.value;
 
   const files = form.getAll('photos').filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length > MAX_PHOTOS) {
-    return Response.json({ ok: false, problems: { photos: `Up to ${MAX_PHOTOS} photos, please.` } }, { status: 422 });
-  }
+  if (files.length > MAX_PHOTOS) return problems({ photos: `Up to ${MAX_PHOTOS} photos, please.` });
   for (const f of files) {
     if (!PHOTO_TYPES.includes(f.type) || f.size > MAX_PHOTO_BYTES) {
-      return Response.json({ ok: false, problems: { photos: 'Photos must be JPEG, PNG or WebP and under 1.4 MB each.' } }, { status: 422 });
+      return problems({ photos: 'Photos must be JPEG, PNG or WebP and under 1.4 MB each.' });
     }
   }
 
@@ -49,15 +82,9 @@ export async function POST(request: Request) {
 
   // Repairs stop at the radius. Offer a callback or an install quote instead.
   if (e.jobType === 'repair' && reach.status === 'outside' && e.wants !== 'callback') {
-    return Response.json(
-      {
-        ok: false,
-        outside: true,
-        miles: reach.miles,
-        message: `${reach.town ?? e.place} is about ${Math.round(reach.miles ?? 0)} miles from us, and we only do repairs within ${radius()} miles of Birmingham. We can still quote for a new installation there, or give you a call back to talk it through.`,
-      },
-      { status: 422 },
-    );
+    const message = `${reach.town ?? e.place} is about ${Math.round(reach.miles ?? 0)} miles from us, and we only do repairs within ${radius()} miles of Birmingham. We can still quote for a new installation there, or give you a call back to talk it through.`;
+    if (html) return htmlResponse(noScriptPage({ kind: 'outside', message }, fieldsFrom(form)), 422);
+    return Response.json({ ok: false, outside: true, miles: reach.miles, message }, { status: 422 });
   }
 
   const visitId = String(form.get('visit') ?? '').slice(0, 64) || null;
@@ -173,13 +200,12 @@ export async function POST(request: Request) {
       ['telegram', telegram],
       ['email', (body, s) => mail(`[WARNING] ${ref}`, body, undefined, false, s)],
     ]);
-    return Response.json({ ok: true, ref });
+    console.log(JSON.stringify({ event: 'lead_delivered', site: SITE, ref, jobType: lead.jobType, service: lead.service, channels: Object.fromEntries(Object.entries(outcomes).map(([k, o]) => [k, o.status])) }));
+    return html ? htmlResponse(noScriptPage({ kind: 'sent', ref }, {})) : Response.json({ ok: true, ref });
   }
 
   // Nothing reached the office. Keep a full copy in the server log so it can still be recovered.
   console.error(JSON.stringify({ event: 'lead_fallback_copy', site: SITE, lead }));
-  return Response.json(
-    { ok: false, message: `Sorry, that didn’t go through. Please call ${profile.phone.value.display} or WhatsApp us instead.` },
-    { status: 500 },
-  );
+  if (html) return htmlResponse(noScriptPage({ kind: 'failed' }, fieldsFrom(form)), 500);
+  return Response.json({ ok: false, rescue: rescueLinks(fieldsFrom(form), photos.length), message: failMessage() }, { status: 500 });
 }

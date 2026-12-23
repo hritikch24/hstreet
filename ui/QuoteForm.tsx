@@ -13,6 +13,8 @@
  */
 import Link from 'next/link';
 import { conversion } from '@/ui/Beacon';
+import { postEnquiry } from '@/ui/post-enquiry';
+import { track } from '@/ui/track';
 import { SendAnotherWay } from '@/ui/SendAnotherWay';
 import { fieldsFrom, type FallbackFields } from '@/engine/lead-fallback';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -173,6 +175,7 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
 
     const local = checkEnquiry(Object.fromEntries([...data.entries()].filter(([, v]) => typeof v === 'string')));
     if (!local.ok) {
+      track('form_failure', { form: 'quote', job: jobType, reason: 'validation' });
       setProblems(local.problems);
       setMessage('Please check the highlighted answers.');
       setState('failed');
@@ -194,43 +197,51 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
     }
     for (const p of photos.slice(0, Math.max(0, room))) data.append('photos', await shrink(p), p.name.replace(/\.\w+$/, '.jpg'));
 
-    try {
-      const res = await fetch('/api/enquiries', { method: 'POST', body: data });
-      const body = (await res.json()) as { ok: boolean; ref?: string; problems?: Problems; outside?: boolean; message?: string; miles?: number };
-      if (body.ok) {
-        // A honeypot hit comes back as ok but is not a lead, so it is not counted as one.
-        if (body.ref !== BOT_REF) conversion('enquiry');
-        try {
-          sessionStorage.removeItem(PREVIEW_KEY);
-        } catch {
-          // Nothing to tidy up if storage is blocked.
-        }
-        setRef(body.ref ?? '');
-        setState('done');
-        return;
-      }
-      if (body.outside) {
-        setReach({ status: 'outside', miles: body.miles });
-        setState('idle');
-        return;
-      }
-      if (body.problems) {
-        setProblems(body.problems);
-        setMessage(body.message ?? 'Please check the highlighted answers.');
-        setState('failed');
-        setFocusTick((n) => n + 1);
-        return;
-      }
-      // Nothing reached the office: hand the visitor their details to send another way.
-      setOffline(sent);
-      setMessage('');
-      setState('failed');
-    } catch {
+    const tags = { form: 'quote', job: jobType, service: String(data.get('service') ?? '') };
+    track('form_submit', tags);
+    const { body, reason } = await postEnquiry(data);
+    if (!body) {
       // Network down, timeout, or a non-JSON error page.
+      track('form_failure', { ...tags, reason });
       setOffline(sent);
       setMessage('');
       setState('failed');
+      return;
     }
+    if (body.ok) {
+      // A honeypot hit comes back as ok but is not a lead, so it is not counted as one.
+      if (body.ref !== BOT_REF) {
+        conversion('enquiry');
+        track('form_success', tags);
+      }
+      try {
+        sessionStorage.removeItem(PREVIEW_KEY);
+      } catch {
+        // Nothing to tidy up if storage is blocked.
+      }
+      setRef(body.ref ?? '');
+      setState('done');
+      return;
+    }
+    if (body.outside) {
+      track('form_failure', { ...tags, reason: 'outside' });
+      setReach({ status: 'outside', miles: body.miles });
+      setState('idle');
+      return;
+    }
+    if (body.problems) {
+      track('form_failure', { ...tags, reason: 'validation' });
+      setProblems(body.problems as Problems);
+      setMessage(body.message ?? 'Please check the highlighted answers.');
+      setState('failed');
+      setFocusTick((n) => n + 1);
+      return;
+    }
+    // Nothing reached the office: hand the visitor their details to send another way.
+    track('form_failure', { ...tags, reason: reason ?? 'server' });
+    setOffline(sent);
+    setMessage('');
+    setState('failed');
   }
 
   if (state === 'done') {
@@ -257,7 +268,16 @@ export function QuoteForm({ radiusMiles, phoneDisplay, garage = false }: Props) 
   });
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-5">
+    <form
+      ref={formRef}
+      onSubmit={onSubmit}
+      noValidate
+      className="grid gap-5"
+      // Without JavaScript the browser posts straight to the API, which answers with a page, never a dead end.
+      method="post"
+      action="/api/enquiries"
+      encType="multipart/form-data"
+    >
       <fieldset>
         <legend className="label">Is this a new installation or a repair?</legend>
         <div className="grid gap-2 sm:grid-cols-2">

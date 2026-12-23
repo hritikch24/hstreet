@@ -25,7 +25,8 @@ const clean = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 1200) :
 export function fieldsFrom(data: FormData): FallbackFields {
   const get = (k: string) => clean(data.get(k));
   return {
-    jobType: get('jobType'),
+    // A plain HTML post (no script) carries the radio's own name instead.
+    jobType: get('jobType') || get('jobTypeChoice'),
     wants: get('wants'),
     service: get('service'),
     place: get('place'),
