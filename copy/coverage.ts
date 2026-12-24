@@ -149,7 +149,7 @@ export const coveragePage = () => ({
 
 export const emergencyPage = () => ({
   path: '/emergency-repairs',
-  title: 'Emergency Shutter, Door & Glass Repairs',
+  title: 'Emergency Shutter, Door & Glass Repairs, Birmingham',
   description: `Shop can’t be locked? Stuck shutters, broken glass, doors that won’t lock and break-ins, within ${radius()} miles of Birmingham. Call or WhatsApp now.`,
   h1: 'Emergency shutter, door and glass repairs',
   answer: `If your shop can’t be locked or can’t open, call or WhatsApp ${profile.phone.value.display} rather than filling in a form. We take emergency callouts in Birmingham and up to ${radius()} miles from it: shutters stuck up or down, broken shopfront glass, doors and locks that won’t secure, automatic doors stuck open, and boarding up after a break-in. An emergency callout is ${guidePrice('emergencyCallout')} before parts, and you are told the price before we set off.`,
