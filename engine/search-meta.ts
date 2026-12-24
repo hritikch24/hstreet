@@ -243,6 +243,24 @@ export function serviceNode(s: ServicePage): Node {
 }
 
 /**
+ * A town page's own Service node: what is offered in that one place, linked to
+ * the firm. Repair towns are inside the repair radius; install cities are
+ * served as planned installations. Facts come from the page's own copy.
+ */
+export function townServiceNode(opts: { path: string; name: string; serviceType: string; description: string; town: string }): Node {
+  return {
+    '@type': 'Service',
+    '@id': `${absolute(opts.path)}#hss-service`,
+    name: opts.name,
+    serviceType: opts.serviceType,
+    description: opts.description,
+    url: absolute(opts.path),
+    provider: { '@id': FIRM_ID },
+    areaServed: { '@type': 'City', name: opts.town },
+  };
+}
+
+/**
  * Every line of work as one catalogue, for /what-we-cover: each offer points
  * at the full Service node on that line's page.
  */

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { guidePrice, priceRange, profile, radius } from '@/business/profile';
 import { confirmedJobs } from '@/copy/job-photos';
 import { installCityBySlug } from '@/copy/install-cities';
-import { faqNode, graph, pageMeta, pageNode, trailNode } from '@/engine/search-meta';
+import { faqNode, graph, pageMeta, pageNode, townServiceNode, trailNode } from '@/engine/search-meta';
 import { publishedCitySlugs } from '@/engine/route-plan';
 import { JsonLd, Opening, PhotoGrid, Questions, Reviewed, Section } from '@/ui/blocks';
 import { PhotoForQuote } from '@/ui/reach';
@@ -36,7 +36,7 @@ export default async function CityPage({ params }: PageProps<'/nationwide/[city]
 
   return (
     <>
-      <JsonLd data={graph(pageNode({ path, name: `Shopfronts and shutters fitted in ${city.name}`, description: city.description }), faqNode(path, city.questions), trailNode(path, trail))} />
+      <JsonLd data={graph(pageNode({ path, name: `Shopfronts and shutters fitted in ${city.name}`, description: city.description }), townServiceNode({ path, name: `Shopfronts and shutters fitted in ${city.name}`, serviceType: 'Shopfront and roller shutter installation', description: city.description, town: city.name }), faqNode(path, city.questions), trailNode(path, trail))} />
       <Opening
         trail={trail}
         kicker={`Installing in ${city.name}`}

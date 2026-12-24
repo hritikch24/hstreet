@@ -4,7 +4,7 @@ import { priceRange, profile } from '@/business/profile';
 import { nearbyAreas } from '@/copy/related';
 import { repairAreas } from '@/copy/repair-areas';
 import { repairServices } from '@/copy/services';
-import { faqNode, graph, pageMeta, pageNode, trailNode } from '@/engine/search-meta';
+import { faqNode, graph, pageMeta, pageNode, townServiceNode, trailNode } from '@/engine/search-meta';
 import { JsonLd, Opening, Questions, Reviewed, Section } from '@/ui/blocks';
 import { CallbackBox } from '@/ui/CallbackBox';
 import { PhotoForQuote } from '@/ui/reach';
@@ -34,7 +34,7 @@ export default async function RepairAreaPage({ params }: PageProps<'/repairs/[ar
   ];
   return (
     <>
-      <JsonLd data={graph(pageNode({ path, name: `Shutter, door and glass repairs in ${a.name}`, description: a.description }), faqNode(path, a.questions), trailNode(path, trail))} />
+      <JsonLd data={graph(pageNode({ path, name: `Shutter, door and glass repairs in ${a.name}`, description: a.description }), townServiceNode({ path, name: `Shutter, door and glass repairs in ${a.name}`, serviceType: 'Shopfront and roller shutter repair', description: a.description, town: a.name }), faqNode(path, a.questions), trailNode(path, trail))} />
       <Opening
         trail={trail}
         kicker={`Repairs in ${a.name}, ${a.postcodes}`}
