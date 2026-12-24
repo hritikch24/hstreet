@@ -204,7 +204,7 @@ export const profile: Profile = {
   sameAs: [],
   googleReviewLink: '',
 
-  copyReviewedOn: '2026-12-24',
+  copyReviewedOn: '2026-12-25',
   pricesCheckedOn: confirmed('2026-10-26'),
 };
 

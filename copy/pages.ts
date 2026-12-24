@@ -9,7 +9,7 @@ const lead = () => profile.leadTimes.value;
 const resp = () => profile.response.value;
 
 export const home = () => ({
-  title: 'Shopfronts, Shutters & Shop Doors | High Street Shopfronts',
+  title: 'Shopfronts & Shutters, Birmingham | High Street Shopfronts',
   description: profile.oneLiner,
   kicker: 'Birmingham fitters',
   h1: 'New shopfronts, shutters and doors, fitted across the UK',
@@ -132,9 +132,9 @@ export const repairsHub = () => ({
 });
 
 export const pricesPage = () => ({
-  title: 'Shopfront & Shutter Guide Prices',
+  title: 'Shopfront, Shutter & Door Prices, UK Guide',
   description: `Guide prices for aluminium shopfronts, roller shutters, automatic doors, steel doors and repairs. Your actual price is confirmed in writing.`,
-  h1: 'Guide prices',
+  h1: 'Shopfront, shutter and door guide prices',
   answer:
     'These figures are only to give you an idea of cost, not fixed quotes. Your final price depends on the size of the opening and what you choose, and we confirm it in writing, from a photo or a survey, before anything is ordered or started.',
   installHeading: 'New installations, anywhere in the UK',
