@@ -18,6 +18,10 @@ function newRef(): string {
 // Email (with one retry), Telegram and the database run in parallel; allow for the slowest.
 export const maxDuration = 30;
 
+/** Database time limits. The database is never needed for the visitor's answer, only for /hq and attribution. */
+const DB_SAVE_MS = 3000;
+const DB_ATTRIBUTION_MS = 1000;
+
 const SITE = 'highstreet';
 
 const failMessage = () => `Sorry, that didn’t go through. Please call ${profile.phone.value.display} or WhatsApp us instead.`;
@@ -77,6 +81,14 @@ async function handle(request: Request, form: FormData, html: boolean): Promise<
     }
   }
 
+  const cfg = leadEnv();
+  const visitId = String(form.get('visit') ?? '').slice(0, 64) || null;
+  // Attribution only, looked up while the postcode is checked. Skipped without DATABASE_URL;
+  // a slow or dead database gives up after 1 s and the lead goes on.
+  const firstVisit = visitId && cfg.db
+    ? within(store.visit.findFirst({ where: { visitId }, orderBy: { seenAt: 'asc' } }), DB_ATTRIBUTION_MS, null)
+    : Promise.resolve(null);
+
   // postcodes.io is a nice-to-have: if it is slow, treat the place as unknown rather than holding the lead.
   const reach = await within(reachOf(e.place), 6000, { status: 'unknown' as const });
 
@@ -87,11 +99,7 @@ async function handle(request: Request, form: FormData, html: boolean): Promise<
     return Response.json({ ok: false, outside: true, miles: reach.miles, message }, { status: 422 });
   }
 
-  const visitId = String(form.get('visit') ?? '').slice(0, 64) || null;
-  // Attribution only. A slow or broken database must not hold the lead up.
-  const first = visitId
-    ? await within(store.visit.findFirst({ where: { visitId }, orderBy: { seenAt: 'asc' } }), 1500, null)
-    : null;
+  const first = await firstVisit;
 
   const photos = await Promise.all(
     files.map(async (f) => ({ name: f.name || 'photo.jpg', mime: f.type, size: f.size, bytes: Buffer.from(await f.arrayBuffer()) })),
@@ -137,7 +145,6 @@ async function handle(request: Request, form: FormData, html: boolean): Promise<
   ];
   const subject = `${lead.jobType === 'repair' ? 'Repair' : 'Install'} enquiry ${ref}: ${serviceLabel(lead.service)}, ${lead.town ?? lead.place}`;
   const text = rowsToText(rows);
-  const cfg = leadEnv();
 
   const mail = (subj: string, body: string, html: string | undefined, withPhotos: boolean, signal: AbortSignal) =>
     sendResend(
@@ -162,7 +169,8 @@ async function handle(request: Request, form: FormData, html: boolean): Promise<
       name: 'db',
       durable: true,
       configured: cfg.db,
-      timeoutMs: 8000,
+      // Best effort: the /hq copy. Capped so a dead or over-quota database never holds the visitor's answer.
+      timeoutMs: DB_SAVE_MS,
       run: async () => {
         await store.enquiry.create({
           data: {
