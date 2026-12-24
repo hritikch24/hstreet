@@ -6,7 +6,10 @@
  * dropOff, heatmaps), so the combined dashboard reads this site with no
  * special casing. Field names inside that shape are fixed by the dashboard;
  * the tables behind them are this site's own. Extra keys (`routing`,
- * `whatsappTaps`) are additions the dashboard ignores.
+ * `whatsappTaps`, `emailTaps`) are additions the dashboard ignores.
+ *
+ * `callClicks` and the calls heatmap cover call and WhatsApp taps only, as
+ * before email taps were stored; email taps are counted in `emailTaps`.
  */
 import { store } from '@/engine/store';
 import { SOURCE_SQL } from '@/engine/visit-source';
@@ -63,6 +66,7 @@ export async function statsPayload(hours: number) {
     viewsHeat,
     leadsHeat,
     tapsHeat,
+    emailTaps,
     byJobType,
     byRegion,
   ] = await Promise.all([
@@ -88,13 +92,13 @@ export async function statsPayload(hours: number) {
       .catch(() => []),
     q(`SELECT to_char(received_at ${LONDON}, 'YYYY-MM-DD') AS date, COUNT(*)::bigint AS count FROM enquiries WHERE received_at >= $1 GROUP BY 1 ORDER BY 1`, since),
 
-    store.phoneTap.count({ where: { tappedAt: { gte: since } } }).catch(() => 0),
-    q(`SELECT path AS page, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 GROUP BY path ORDER BY count DESC LIMIT 15`, since),
-    q(`SELECT CASE kind WHEN 'whatsapp' THEN 'whatsapp_click' ELSE 'call_click' END AS action, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 GROUP BY 1 ORDER BY count DESC`, since),
-    q(`SELECT to_char(tapped_at ${LONDON}, 'YYYY-MM-DD') AS date, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 GROUP BY 1 ORDER BY 1`, since),
+    store.phoneTap.count({ where: { tappedAt: { gte: since }, kind: { in: ['call', 'whatsapp'] } } }).catch(() => 0),
+    q(`SELECT path AS page, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 AND kind IN ('call','whatsapp') GROUP BY path ORDER BY count DESC LIMIT 15`, since),
+    q(`SELECT CASE kind WHEN 'whatsapp' THEN 'whatsapp_click' ELSE 'call_click' END AS action, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 AND kind IN ('call','whatsapp') GROUP BY 1 ORDER BY count DESC`, since),
+    q(`SELECT to_char(tapped_at ${LONDON}, 'YYYY-MM-DD') AS date, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 AND kind IN ('call','whatsapp') GROUP BY 1 ORDER BY 1`, since),
     q(`SELECT CASE kind WHEN 'whatsapp' THEN 'whatsapp_click' ELSE 'call_click' END AS action, visit_id AS session_id, target AS phone, path AS page,
         coalesce(device,'') AS device, coalesce(browser,'') AS browser, coalesce(ip_prefix,'') AS ip, coalesce(country,'') AS country, tapped_at AS created_at
-       FROM phone_taps WHERE tapped_at >= $1 ORDER BY tapped_at DESC LIMIT 50`, since),
+       FROM phone_taps WHERE tapped_at >= $1 AND kind IN ('call','whatsapp') ORDER BY tapped_at DESC LIMIT 50`, since),
 
     q(`SELECT ${SOURCE_SQL} AS source, COUNT(*)::bigint AS count FROM visits WHERE seen_at >= $1 GROUP BY 1 ORDER BY count DESC`, since),
     q(`WITH firsts AS (
@@ -126,7 +130,8 @@ export async function statsPayload(hours: number) {
        FROM e JOIN s USING (visit_id) GROUP BY e.path HAVING COUNT(*) >= 3 ORDER BY sessions DESC LIMIT 25`, since),
     q(`SELECT extract(dow FROM seen_at ${LONDON})::int AS dow, extract(hour FROM seen_at ${LONDON})::int AS hour, COUNT(*)::bigint AS count FROM visits WHERE seen_at >= $1 GROUP BY 1, 2`, since),
     q(`SELECT extract(dow FROM received_at ${LONDON})::int AS dow, extract(hour FROM received_at ${LONDON})::int AS hour, COUNT(*)::bigint AS count FROM enquiries WHERE received_at >= $1 GROUP BY 1, 2`, since),
-    q(`SELECT extract(dow FROM tapped_at ${LONDON})::int AS dow, extract(hour FROM tapped_at ${LONDON})::int AS hour, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 GROUP BY 1, 2`, since),
+    q(`SELECT extract(dow FROM tapped_at ${LONDON})::int AS dow, extract(hour FROM tapped_at ${LONDON})::int AS hour, COUNT(*)::bigint AS count FROM phone_taps WHERE tapped_at >= $1 AND kind IN ('call','whatsapp') GROUP BY 1, 2`, since),
+    store.phoneTap.count({ where: { tappedAt: { gte: since }, kind: 'email' } }).catch(() => 0),
     q(`SELECT job_type, COUNT(*)::bigint AS count FROM enquiries WHERE received_at >= $1 GROUP BY job_type`, since),
     q(`SELECT job_type, coalesce(region, 'Not located') AS region, COUNT(*)::bigint AS count FROM enquiries WHERE received_at >= $1 GROUP BY 1, 2 ORDER BY count DESC`, since),
   ]);
@@ -192,6 +197,7 @@ export async function statsPayload(hours: number) {
     dropOff: { funnel: funnel[0] ?? null, exitPages, entryPages },
     heatmaps: { views: viewsHeat, leads: leadsHeat, calls: tapsHeat },
     whatsappTaps: Number(whatsapp?.count ?? 0),
+    emailTaps,
     routing: { byJobType, byRegion },
   };
 }

@@ -2,7 +2,7 @@
 
 /**
  * First-party visit counting. Sends one small POST per page view to
- * /api/beacon, and one per call or WhatsApp tap to /api/beacon/tap.
+ * /api/beacon, and one per call, WhatsApp or email tap to /api/beacon/tap.
  *
  * The visit id lives in sessionStorage, so it ends when the tab closes. A
  * visitor can switch counting off on /privacy-notice, which sets a flag in
@@ -125,8 +125,9 @@ export function Beacon() {
       const kind = a.dataset.tap ?? (a.href.startsWith('tel:') ? 'call' : a.href.startsWith('mailto:') ? 'email' : 'whatsapp');
       const where = a.dataset.where ?? a.closest<HTMLElement>('[data-where]')?.dataset.where;
       track(kind === 'call' ? 'tap_call' : kind === 'email' ? 'tap_email' : 'tap_whatsapp', { where });
-      if (kind !== 'call' && kind !== 'whatsapp') return;
-      conversion(kind);
+      if (kind !== 'call' && kind !== 'whatsapp' && kind !== 'email') return;
+      // Email taps are counted but are not a Google Ads conversion.
+      if (kind !== 'email') conversion(kind);
       send('/api/beacon/tap', {
         kind,
         target: a.href,

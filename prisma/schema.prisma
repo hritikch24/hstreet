@@ -34,10 +34,10 @@ model Visit {
   @@map("visits")
 }
 
-/// A tap on a phone number or WhatsApp link.
+/// A tap on a phone number, WhatsApp or email (mailto:) link.
 model PhoneTap {
   id          String   @id @default(cuid())
-  kind        String // "call" | "whatsapp"
+  kind        String // "call" | "whatsapp" | "email"
   target      String
   path        String
   visitId     String   @map("visit_id")

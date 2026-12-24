@@ -1,11 +1,12 @@
 import { store } from '@/engine/store';
 import { clip, geo, ipPrefix } from '@/engine/request-bits';
+import { tapKind } from '@/engine/tap-kind';
 
-/** Records a tap on a phone or WhatsApp link. */
+/** Records a tap on a phone, WhatsApp or email (mailto:) link. */
 export async function POST(request: Request) {
   try {
     const b = (await request.json()) as Record<string, unknown>;
-    const kind = b.kind === 'whatsapp' ? 'whatsapp' : b.kind === 'call' ? 'call' : null;
+    const kind = tapKind(b.kind);
     const visitId = clip(b.visit, 64);
     const path = clip(b.path, 300);
     if (!kind || !visitId || !path) return new Response(null, { status: 204 });

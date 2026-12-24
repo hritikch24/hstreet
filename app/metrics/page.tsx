@@ -83,6 +83,7 @@ export default async function MetricsPage({ searchParams }: PageProps<'/metrics'
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           <Kpi label="Won jobs" value={num(s.leads.won)} hint="enquiries marked won" />
+          <Kpi label="Email taps" value={num(s.emailTaps)} />
           <Kpi label="Won value" value={`£${num(Math.round(s.leads.wonValuePence / 100))}`} hint="as entered on each job" />
         </div>
 
@@ -172,7 +173,7 @@ export default async function MetricsPage({ searchParams }: PageProps<'/metrics'
                       <tr key={i} className="border-b border-rule">
                         <td className="whitespace-nowrap py-2 pr-3 tabular-nums">{clock(t.at)}</td>
                         <td className="py-2 pr-3">
-                          <Pill tone={t.kind === 'whatsapp' ? 'wa' : 'accent'}>{t.kind === 'whatsapp' ? 'WhatsApp' : 'Call'}</Pill>
+                          <Pill tone={t.kind === 'whatsapp' ? 'wa' : t.kind === 'email' ? 'ink' : 'accent'}>{t.kind === 'whatsapp' ? 'WhatsApp' : t.kind === 'email' ? 'Email' : 'Call'}</Pill>
                         </td>
                         <td className="whitespace-nowrap py-2 pr-3 font-mono text-[0.85rem]">{t.ip || '—'}</td>
                         <td className="py-2 pr-3">{t.city || '—'}</td>
